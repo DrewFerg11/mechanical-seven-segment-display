@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "m7sd")(type "KiCad")(uri "C:/Users/dmfer/code/mechanical-seven-segment-display/pcb/v0.1/module-board/m7sd.kicad_sym")(options "")(descr "M7SD project-local symbols (SY8205FCC, HT7333)"))
+)

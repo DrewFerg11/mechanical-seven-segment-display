@@ -1,0 +1,389 @@
+<meta charset="utf-8">
+<title>Module Board Floorplan</title>
+<style>
+  :root {
+    --ground:#F1F4F2; --surface:#FFFFFF; --surface-2:#E9EDEB;
+    --ink:#13181A; --ink-2:#555E61; --ink-3:#7C868A;
+    --line:#D2D9D6; --line-strong:#B4BEBB;
+    --accent:#0E7C86; --accent-soft:rgba(14,124,134,0.10);
+    --danger:#C0392E; --danger-soft:rgba(192,57,46,0.09);
+    --caution:#A86A12; --caution-soft:rgba(168,106,18,0.11);
+    --good:#2F8055; --good-soft:rgba(47,128,85,0.10);
+    --violet:#6E4CBC; --violet-soft:rgba(110,76,188,0.11);
+    --blue:#2C6AB0; --blue-soft:rgba(44,106,176,0.11);
+
+    --pcb:#DFE6E2; --pcb-edge:#9BA8A3;
+    --sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:"Cascadia Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0E1214; --surface:#161B1E; --surface-2:#1E2529;
+      --ink:#E4EAE8; --ink-2:#99A4A6; --ink-3:#6F797C;
+      --line:#293135; --line-strong:#3A4449;
+      --accent:#4CCBD6; --accent-soft:rgba(76,203,214,0.13);
+      --danger:#FF7062; --danger-soft:rgba(255,112,98,0.12);
+      --caution:#E5A93F; --caution-soft:rgba(229,169,63,0.13);
+      --good:#5CBE89; --good-soft:rgba(92,190,137,0.13);
+      --violet:#A98BF0; --violet-soft:rgba(169,139,240,0.14);
+      --blue:#6BA6E8; --blue-soft:rgba(107,166,232,0.14);
+      --pcb:#222A2E; --pcb-edge:#4A5559;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0E1214; --surface:#161B1E; --surface-2:#1E2529;
+    --ink:#E4EAE8; --ink-2:#99A4A6; --ink-3:#6F797C;
+    --line:#293135; --line-strong:#3A4449;
+    --accent:#4CCBD6; --accent-soft:rgba(76,203,214,0.13);
+    --danger:#FF7062; --danger-soft:rgba(255,112,98,0.12);
+    --caution:#E5A93F; --caution-soft:rgba(229,169,63,0.13);
+    --good:#5CBE89; --good-soft:rgba(92,190,137,0.13);
+    --violet:#A98BF0; --violet-soft:rgba(169,139,240,0.14);
+    --blue:#6BA6E8; --blue-soft:rgba(107,166,232,0.14);
+    --pcb:#222A2E; --pcb-edge:#4A5559;
+  }
+
+  body { background:var(--ground); color:var(--ink); font-family:var(--sans);
+         font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1180px; margin:0 auto; padding:40px 24px 96px;
+          display:flex; flex-direction:column; gap:42px; }
+  h1,h2,h3 { font-family:var(--mono); font-weight:600; text-wrap:balance; margin:0; }
+  p { margin:0; max-width:70ch; }
+  code { font-family:var(--mono); font-size:0.9em; background:var(--surface-2);
+         padding:0.12em 0.4em; border-radius:3px; }
+  .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:0.16em;
+             text-transform:uppercase; color:var(--ink-3); }
+
+  .titleblock { border:1px solid var(--line-strong); background:var(--surface); }
+  .titleblock__head { padding:22px 24px 20px; display:flex; flex-direction:column; gap:6px; }
+  .titleblock__head h1 { font-size:clamp(22px,3.4vw,31px); letter-spacing:-0.015em; }
+  .titleblock__head p { color:var(--ink-2); font-size:15px; }
+  .titleblock__grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+                      border-top:1px solid var(--line); }
+  .cell { padding:11px 16px 13px; border-right:1px solid var(--line);
+          display:flex; flex-direction:column; gap:2px; }
+  .cell:last-child { border-right:0; }
+  .cell .k { font-family:var(--mono); font-size:10px; letter-spacing:0.14em;
+             text-transform:uppercase; color:var(--ink-3); }
+  .cell .v { font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums; }
+  .cell .v.acc { color:var(--accent); }
+
+  section { display:flex; flex-direction:column; gap:18px; }
+  .sec-head { display:flex; flex-direction:column; gap:5px; }
+  .sec-head h2 { font-size:19px; letter-spacing:-0.01em; }
+
+  .figure { background:var(--surface); border:1px solid var(--line); overflow-x:auto; }
+  .figure svg { display:block; width:100%; min-width:820px; height:auto; font-family:var(--mono); }
+  .figcaption { border-top:1px solid var(--line); padding:12px 18px;
+                font-size:13.5px; color:var(--ink-2); }
+
+  /* ---- SVG paint: variables do not resolve in presentation attributes ---- */
+  .pcb       { fill:var(--pcb); stroke:var(--pcb-edge); stroke-width:1.5; }
+  .railzone  { fill:var(--ink-3); opacity:0.10; }
+  .hatchline { stroke:var(--ink-3); opacity:0.55; }
+  .holekeep  { fill:none; stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 3; opacity:0.7; }
+  .hole      { fill:var(--ground); stroke:var(--ink-2); stroke-width:1.2; }
+  .c-pwrc    { fill:var(--danger-soft);  stroke:var(--danger);  stroke-width:1.6; }
+  .c-datc    { fill:var(--blue-soft);    stroke:var(--blue);    stroke-width:1.6; }
+  .c-buck    { fill:var(--caution-soft); stroke:var(--caution); stroke-width:1.6; }
+  .c-ic      { fill:var(--violet-soft);  stroke:var(--violet);  stroke-width:1.6; }
+  .c-prot    { fill:var(--good-soft);    stroke:var(--good);    stroke-width:1.4; }
+  .c-conn    { fill:var(--accent-soft);  stroke:var(--accent);  stroke-width:1.6; }
+  .c-pass    { fill:var(--surface-2);    stroke:var(--ink-3);   stroke-width:1.2; }
+  .c-tht     { fill:none; stroke:var(--ink-2); stroke-width:1.4; stroke-dasharray:5 3; }
+  .pin1      { fill:var(--ink); opacity:0.55; }
+  .t-part    { fill:var(--ink); font-weight:600; }
+  .t-rail    { fill:var(--ink-3); letter-spacing:1.4; }
+  .t-dim     { fill:var(--ink-2); }
+  .t-note    { fill:var(--accent); }
+  .t-emi     { fill:var(--danger); }
+  .dim       { stroke:var(--ink-3); stroke-width:1; }
+  .emi       { stroke:var(--danger); stroke-width:1.6; stroke-dasharray:6 4; opacity:0.75; }
+  .arrow     { stroke:var(--accent); stroke-width:2; fill:none; }
+  .arrowhead { fill:var(--accent); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:10px 22px; }
+  .legend div { display:flex; align-items:center; gap:8px; font-size:13px;
+                color:var(--ink-2); font-family:var(--mono); }
+  .sw { width:14px; height:14px; border-radius:3px; flex:none; border:1.5px solid; }
+  .sw-pwrc { background:var(--danger-soft);  border-color:var(--danger); }
+  .sw-datc { background:var(--blue-soft);    border-color:var(--blue); }
+  .sw-buck { background:var(--caution-soft); border-color:var(--caution); }
+  .sw-ic   { background:var(--violet-soft);  border-color:var(--violet); }
+  .sw-prot { background:var(--good-soft);    border-color:var(--good); }
+  .sw-conn { background:var(--accent-soft);  border-color:var(--accent); }
+  .sw-pass { background:var(--surface-2);    border-color:var(--ink-3); }
+  .sw-tht  { background:transparent;         border-color:var(--ink-2); border-style:dashed; }
+
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); background:var(--surface); }
+  table { border-collapse:collapse; width:100%; min-width:560px; font-size:14px; }
+  th,td { text-align:left; padding:9px 16px; border-bottom:1px solid var(--line); }
+  thead th { font-family:var(--mono); font-size:10.5px; letter-spacing:0.13em;
+             text-transform:uppercase; color:var(--ink-3); font-weight:600;
+             background:var(--surface-2); border-bottom:1px solid var(--line-strong); }
+  tbody tr:last-child td { border-bottom:0; }
+  td.pin { font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.note { color:var(--ink-2); font-size:13.5px; }
+  tbody tr.group td { background:var(--surface-2); font-family:var(--mono);
+                      font-size:11px; letter-spacing:0.08em; color:var(--ink-2);
+                      padding:8px 16px; }
+  tbody tr.group .sw { display:inline-block; vertical-align:-2px; margin-right:9px; }
+
+  .calls { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+  .call { border:1px solid var(--line); border-top-width:3px; background:var(--surface);
+          padding:16px 18px 18px; display:flex; flex-direction:column; gap:7px; }
+  .call h3 { font-size:14px; }
+  .call p { font-size:13.5px; color:var(--ink-2); }
+  .call--info { border-top-color:var(--accent); background:var(--accent-soft); }
+  .call--info h3 { color:var(--accent); }
+  .call--care { border-top-color:var(--caution); background:var(--caution-soft); }
+  .call--care h3 { color:var(--caution); }
+  .call--stop { border-top-color:var(--danger); background:var(--danger-soft); }
+  .call--stop h3 { color:var(--danger); }
+
+  footer { border-top:1px solid var(--line); padding-top:18px; font-size:13px;
+           color:var(--ink-3); font-family:var(--mono); }
+</style>
+
+<div class="wrap">
+
+  <div class="titleblock">
+    <div class="titleblock__head">
+      <span class="eyebrow">PCB v0.1 · placement study</span>
+      <h1>Module Board Floorplan</h1>
+      <p>Every component from the §10 BOM, placed to scale on the 50 × 35 mm envelope and
+         machine-checked for overlaps, rail keep-out and mounting-hole clearance.
+         No traces — placement and orientation only.</p>
+    </div>
+    <div class="titleblock__grid">
+      <div class="cell"><span class="k">Envelope</span><span class="v">50 × 35 mm</span></div>
+      <div class="cell"><span class="k">Parts placed</span><span class="v">26</span></div>
+      <div class="cell"><span class="k">Component area</span><span class="v">684 mm²</span></div>
+      <div class="cell"><span class="k">Utilisation</span><span class="v acc">39%</span></div>
+      <div class="cell"><span class="k">Layers</span><span class="v">2</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Figure 1 · top view, to scale</span>
+      <h2>What the board looks like</h2>
+      <p>Hatched strips are the 3 mm rail keep-out where the enclosure slot grips the board.
+         Dashed circles are the M2 mounting-hole keep-outs. Dashed outlines are bare THT pads
+         that JLC does not populate.</p>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 974 719" role="img" aria-label="Top view of the 50 by 35 millimetre module board showing 26 placed components: chain power and data connectors on the left and right edges, encoder servo and debug connectors along the top edge, the microcontroller and RS-485 transceiver in the centre, and the buck regulator cluster in the bottom right, diagonally opposite the encoder connector.">
+<rect class="pcb" x="62.0" y="62.0" width="850.0" height="595.0" rx="6"/>
+<defs><pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line class="hatchline" x1="0" y1="0" x2="0" y2="7" stroke-width="2.5"/></pattern></defs>
+<rect class="railzone" x="62.0" y="62.0" width="51.0" height="595.0"/>
+<rect fill="url(#hatch)" opacity="0.5" x="62.0" y="62.0" width="51.0" height="595.0"/>
+<rect class="railzone" x="861.0" y="62.0" width="51.0" height="595.0"/>
+<rect fill="url(#hatch)" opacity="0.5" x="861.0" y="62.0" width="51.0" height="595.0"/>
+<text class="t-rail" x="87.5" y="359.5" transform="rotate(-90 87.5 359.5)" text-anchor="middle" font-size="9">RAIL KEEP-OUT</text>
+<text class="t-rail" x="886.5" y="359.5" transform="rotate(-90 886.5 359.5)" text-anchor="middle" font-size="9">RAIL KEEP-OUT</text>
+<circle class="holekeep" cx="113.0" cy="113.0" r="37.4"/>
+<circle class="hole" cx="113.0" cy="113.0" r="18.7"/>
+<circle class="holekeep" cx="861.0" cy="113.0" r="37.4"/>
+<circle class="hole" cx="861.0" cy="113.0" r="18.7"/>
+<circle class="holekeep" cx="113.0" cy="606.0" r="37.4"/>
+<circle class="hole" cx="113.0" cy="606.0" r="18.7"/>
+<circle class="holekeep" cx="861.0" cy="606.0" r="37.4"/>
+<circle class="hole" cx="861.0" cy="606.0" r="18.7"/>
+<rect class="c-conn" x="153.8" y="82.4" width="212.5" height="98.6" rx="1.5"/>
+<text class="t-part" x="260.1" y="135.2" text-anchor="middle" font-size="10">J_ENC</text>
+<rect class="c-pass" x="378.2" y="140.2" width="27.2" height="13.6" rx="1.5"/>
+<rect class="c-pass" x="378.2" y="164.0" width="34.0" height="21.2" rx="1.5"/>
+<rect class="c-conn" x="432.6" y="82.4" width="130.9" height="44.2" rx="1.5"/>
+<text class="t-part" x="498.1" y="108.0" text-anchor="middle" font-size="10">J_SERVO</text>
+<rect class="c-conn" x="589.0" y="82.4" width="217.6" height="44.2" rx="1.5"/>
+<text class="t-part" x="697.8" y="108.0" text-anchor="middle" font-size="10">J_DBG</text>
+<rect class="c-pwrc" x="138.5" y="232.0" width="98.6" height="255.0" rx="1.5"/>
+<text class="t-part" x="187.8" y="363.0" text-anchor="middle" font-size="10">PWR IN</text>
+<rect class="c-datc" x="247.3" y="274.5" width="98.6" height="170.0" rx="1.5"/>
+<text class="t-part" x="296.6" y="363.0" text-anchor="middle" font-size="10">DAT IN</text>
+<rect class="c-pwrc" x="736.9" y="232.0" width="98.6" height="255.0" rx="1.5"/>
+<text class="t-part" x="786.2" y="363.0" text-anchor="middle" font-size="10">PWR OUT</text>
+<rect class="c-datc" x="628.1" y="274.5" width="98.6" height="170.0" rx="1.5"/>
+<text class="t-part" x="677.4" y="363.0" text-anchor="middle" font-size="10">DAT OUT</text>
+<rect class="c-ic" x="368.0" y="238.8" width="110.5" height="74.8" rx="1.5"/>
+<text class="t-part" x="423.2" y="279.7" text-anchor="middle" font-size="10">U1</text>
+<rect class="c-ic" x="507.4" y="238.8" width="83.3" height="66.3" rx="1.5"/>
+<text class="t-part" x="549.0" y="275.4" text-anchor="middle" font-size="10">U2</text>
+<rect class="c-ic" x="368.0" y="344.2" width="76.5" height="42.5" rx="1.5"/>
+<text class="t-part" x="406.2" y="369.0" text-anchor="middle" font-size="10">U3</text>
+<rect class="c-prot" x="463.2" y="344.2" width="49.3" height="22.1" rx="1.5"/>
+<text class="t-part" x="487.9" y="358.8" text-anchor="middle" font-size="10">Q1</text>
+<rect class="c-prot" x="463.2" y="378.2" width="62.9" height="27.2" rx="1.5"/>
+<text class="t-part" x="494.7" y="395.3" text-anchor="middle" font-size="10">DZ1</text>
+<rect class="c-prot" x="541.4" y="340.8" width="85.0" height="44.2" rx="1.5"/>
+<text class="t-part" x="583.9" y="366.4" text-anchor="middle" font-size="10">D2</text>
+<rect class="c-prot" x="541.4" y="386.7" width="76.5" height="54.4" rx="1.5"/>
+<text class="t-part" x="579.6" y="417.4" text-anchor="middle" font-size="10">F1</text>
+<rect class="c-pass" x="368.0" y="412.2" width="85.0" height="91.8" rx="1.5"/>
+<text class="t-part" x="410.5" y="461.6" text-anchor="middle" font-size="10">C1</text>
+<rect class="c-buck" x="473.4" y="514.2" width="83.3" height="66.3" rx="1.5"/>
+<text class="t-part" x="515.0" y="550.9" text-anchor="middle" font-size="10">U4</text>
+<rect class="c-buck" x="572.0" y="497.2" width="102.0" height="102.0" rx="1.5"/>
+<text class="t-part" x="623.0" y="551.7" text-anchor="middle" font-size="10">L1</text>
+<rect class="c-buck" x="473.4" y="442.8" width="54.4" height="42.5" rx="1.5"/>
+<text class="t-part" x="500.6" y="467.5" text-anchor="middle" font-size="10">C7</text>
+<rect class="c-buck" x="534.6" y="442.8" width="54.4" height="42.5" rx="1.5"/>
+<text class="t-part" x="561.8" y="467.5" text-anchor="middle" font-size="10">C8</text>
+<rect class="c-buck" x="691.0" y="497.2" width="34.0" height="21.2" rx="1.5"/>
+<rect class="c-buck" x="691.0" y="531.2" width="34.0" height="21.2" rx="1.5"/>
+<rect class="c-tht" x="699.5" y="578.8" width="119.0" height="61.2" rx="1.5"/>
+<text class="t-part" x="759.0" y="612.9" text-anchor="middle" font-size="10">J_PSU</text>
+<rect class="c-tht" x="153.8" y="572.0" width="173.4" height="44.2" rx="1.5"/>
+<text class="t-part" x="240.5" y="597.6" text-anchor="middle" font-size="10">J_ESP</text>
+<rect class="c-conn" x="344.2" y="572.0" width="86.7" height="44.2" rx="1.5"/>
+<text class="t-part" x="387.6" y="597.6" text-anchor="middle" font-size="10">JP_T</text>
+<circle class="pin1" cx="153.8" cy="247.3" r="3"/>
+<circle class="pin1" cx="262.6" cy="289.8" r="3"/>
+<circle class="pin1" cx="752.2" cy="247.3" r="3"/>
+<circle class="pin1" cx="643.4" cy="289.8" r="3"/>
+<line class="dim" x1="62.0" y1="683.0" x2="912.0" y2="683.0"/>
+<text class="t-dim" x="487.0" y="699.0" text-anchor="middle" font-size="11">50 mm — maximum envelope</text>
+<line class="dim" x1="938.0" y1="62.0" x2="938.0" y2="657.0"/>
+<text class="t-dim" x="954.0" y="359.5" text-anchor="middle" font-size="11" transform="rotate(90 954.0 359.5)">35 mm</text>
+<line class="emi" x1="259.2" y1="181.0" x2="572.0" y2="548.2"/>
+<text class="t-emi" x="385.0" y="325.5" font-size="9.5" transform="rotate(50 385.0 325.5)">max separation</text>
+<path class="arrow" d="M259.2,79.0 L259.2,34.8"/>
+<path class="arrowhead" d="M259.2,21.2 l-4,7 l8,0 z"/>
+<path class="arrow" d="M497.2,79.0 L497.2,34.8"/>
+<path class="arrowhead" d="M497.2,21.2 l-4,7 l8,0 z"/>
+<path class="arrow" d="M697.8,79.0 L697.8,34.8"/>
+<path class="arrowhead" d="M697.8,21.2 l-4,7 l8,0 z"/>
+<text class="t-note" x="487.0" y="4.2" text-anchor="middle" font-size="10">cables exit UP — clear of the slot rails</text>
+<path class="arrow" d="M187.8,225.2 L187.8,201.4"/>
+<path class="arrow" d="M296.6,225.2 L296.6,201.4"/>
+<path class="arrow" d="M677.4,225.2 L677.4,201.4"/>
+<path class="arrow" d="M786.2,225.2 L786.2,201.4"/>
+</svg>
+      <div class="figcaption">
+        Drawn from the same coordinate table that the collision checker validated — the picture
+        and the numbers cannot drift apart.
+      </div>
+    </div>
+
+    <div class="legend">
+      <div><span class="sw sw-pwrc"></span>chain power</div>
+      <div><span class="sw sw-datc"></span>chain data</div>
+      <div><span class="sw sw-buck"></span>buck regulator</div>
+      <div><span class="sw sw-ic"></span>logic</div>
+      <div><span class="sw sw-prot"></span>protection</div>
+      <div><span class="sw sw-conn"></span>user connectors</div>
+      <div><span class="sw sw-pass"></span>passives shown</div>
+      <div><span class="sw sw-tht"></span>bare THT pads</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Why things sit where they sit</span>
+      <h2>Four constraints drove this floorplan</h2>
+    </div>
+    <div class="calls">
+      <div class="call call--stop">
+        <h3>1 · Buck as far from the encoder as possible</h3>
+        <p>The switching regulator is the board's EMI source and the AS5600 is a Hall sensor on
+           a cable. They sit on <strong>opposite diagonal corners</strong> — encoder top-left,
+           buck bottom-right — which is the longest separation a 50 × 35 board can offer.</p>
+      </div>
+      <div class="call call--care">
+        <h3>2 · The rails own 3 mm of each side</h3>
+        <p>Nothing but copper may enter those strips. That costs 6 mm of the 50 mm width, which
+           is why the chain connectors sit inset rather than at the edge.</p>
+      </div>
+      <div class="call call--info">
+        <h3>3 · Every cable exits upward</h3>
+        <p>All connectors are vertical, so cables leave perpendicular to the board and clear the
+           slot entirely. Seat the board first, plug afterwards.</p>
+      </div>
+      <div class="call call--info">
+        <h3>4 · Power in on the left, out on the right</h3>
+        <p>Chain power and data mirror each other across the board so a module can be turned
+           end-for-end in the row without rewiring. Pin 1 is dotted on all four.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Bill of placement</span>
+      <h2>Every part in the figure</h2>
+      <p>Sizes are the real footprint envelopes, not symbols.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Ref</th><th>Part</th><th>Footprint</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="3"><span class="sw sw-pwrc"></span>Chain power — 6-pin JST-XH · 3×12 V + 3×GND · pass-through</td></tr>
+<tr><td class="pin">J_PWR_IN</td><td class="note">6-pin XH · 3x12V/3xGND</td><td class="pin">5.8 × 15 mm</td></tr>
+<tr><td class="pin">J_PWR_OUT</td><td class="note">6-pin XH · 3x12V/3xGND</td><td class="pin">5.8 × 15 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-datc"></span>Chain data — 4-pin JST-XH · GND/A/B/ENUM</td></tr>
+<tr><td class="pin">J_DAT_IN</td><td class="note">4-pin XH · GND/A/B/ENUM</td><td class="pin">5.8 × 10 mm</td></tr>
+<tr><td class="pin">J_DAT_OUT</td><td class="note">4-pin XH · GND/A/B/ENUM</td><td class="pin">5.8 × 10 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-buck"></span>Buck regulator — 12 V → 6.00 V · the EMI source</td></tr>
+<tr><td class="pin">U4</td><td class="note">SY8205FCC buck</td><td class="pin">4.9 × 3.9 mm</td></tr>
+<tr><td class="pin">L1</td><td class="note">6.8uH 6x6</td><td class="pin">6 × 6 mm</td></tr>
+<tr><td class="pin">C7</td><td class="note">22uF 25V in</td><td class="pin">3.2 × 2.5 mm</td></tr>
+<tr><td class="pin">C8</td><td class="note">22uF 25V in</td><td class="pin">3.2 × 2.5 mm</td></tr>
+<tr><td class="pin">C9</td><td class="note">22uF 10V out</td><td class="pin">2 × 1.25 mm</td></tr>
+<tr><td class="pin">C10</td><td class="note">22uF 10V out</td><td class="pin">2 × 1.25 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-ic"></span>Logic — MCU, transceiver, LDO</td></tr>
+<tr><td class="pin">U1</td><td class="note">STM32G030F6 TSSOP-20</td><td class="pin">6.5 × 4.4 mm</td></tr>
+<tr><td class="pin">U2</td><td class="note">GM3085E RS-485 SOP-8</td><td class="pin">4.9 × 3.9 mm</td></tr>
+<tr><td class="pin">U3</td><td class="note">HT7333 LDO SOT-89</td><td class="pin">4.5 × 2.5 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-prot"></span>Protection — reverse-polarity, TVS, fuse</td></tr>
+<tr><td class="pin">Q1</td><td class="note">AO3401A P-FET</td><td class="pin">2.9 × 1.3 mm</td></tr>
+<tr><td class="pin">DZ1</td><td class="note">10V Zener gate clamp</td><td class="pin">3.7 × 1.6 mm</td></tr>
+<tr><td class="pin">D2</td><td class="note">SMAJ18A TVS</td><td class="pin">5 × 2.6 mm</td></tr>
+<tr><td class="pin">F1</td><td class="note">Polyfuse, local branch</td><td class="pin">4.5 × 3.2 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-conn"></span>User connectors — encoder, servo, debug, termination</td></tr>
+<tr><td class="pin">J_ENC</td><td class="note">5-pin JST-XH · encoder</td><td class="pin">12.5 × 5.8 mm</td></tr>
+<tr><td class="pin">J_SERVO</td><td class="note">1x3 · GND/+6V/SIG</td><td class="pin">7.7 × 2.6 mm</td></tr>
+<tr><td class="pin">J_DBG</td><td class="note">1x5 · SWD + UART</td><td class="pin">12.8 × 2.6 mm</td></tr>
+<tr><td class="pin">JP_TERM</td><td class="note">120R term shunt</td><td class="pin">5.1 × 2.6 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-pass"></span>Passives shown — bulk and encoder-filter caps</td></tr>
+<tr><td class="pin">C11a</td><td class="note">100nF at encoder VDD</td><td class="pin">1.6 × 0.8 mm</td></tr>
+<tr><td class="pin">C11b</td><td class="note">10uF at encoder VDD</td><td class="pin">2 × 1.25 mm</td></tr>
+<tr><td class="pin">C1</td><td class="note">100-220uF bulk</td><td class="pin">5 × 5.4 mm</td></tr>
+<tr class="group"><td colspan="3"><span class="sw sw-tht"></span>Bare THT pads — head board only — not populated by JLC</td></tr>
+<tr><td class="pin">J_PSU</td><td class="note">12V in · bare THT pads</td><td class="pin">7 × 3.6 mm</td></tr>
+<tr><td class="pin">J_ESP</td><td class="note">ESP32 · bare THT pads</td><td class="pin">10.2 × 2.6 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Honest caveats</span>
+      <h2>What this drawing is not</h2>
+    </div>
+    <div class="calls">
+      <div class="call call--care">
+        <h3>Not routed</h3>
+        <p>No traces, no pours, no vias. The 12 V pass-through needs <strong>4 mm of 1 oz
+           copper or a pour</strong>, and that may yet push parts around.</p>
+      </div>
+      <div class="call call--care">
+        <h3>Not the final size</h3>
+        <p>This is the 50 × 35 mm <em>maximum</em>. The target is smaller. At 39 % utilisation
+           there is room to shrink — the bulk cap <code>C1</code> and the buck cluster are what
+           set the floor.</p>
+      </div>
+      <div class="call call--info">
+        <h3>Pin 1 is indicative</h3>
+        <p>Connector rotations must be confirmed against real footprints during capture, and
+           again in JLC's PCBA preview — rotation is the most common assembly error.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    7SD · PCB v0.1 · generated from the verified placement table · see pcb/v0.1/DESIGN-1.md §7.5, §9, §10, §12.7
+  </footer>
+</div>

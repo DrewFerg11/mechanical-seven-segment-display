@@ -1,0 +1,1 @@
+36 expected nets, 36 multi-pin schematic nets: MATCH

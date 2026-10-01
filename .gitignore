@@ -1,0 +1,17 @@
+.pio/
+.vscode/
+*.o
+*.d
+/temp/*
+# Python bytecode cache
+__pycache__/
+# regenerated on every verify.py run (pcb/v0.1/module-board/scripts/audit)
+pcb/v0.1/module-board/scripts/audit/kicad-dump.txt
+pcb/v0.1/module-board/scripts/audit/sch-nets.json
+# KiCad: per-user settings, local history (a nested git repo), backups, locks, autosaves, caches
+*.kicad_prl
+.history/
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*

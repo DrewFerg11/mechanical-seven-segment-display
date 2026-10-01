@@ -16,6 +16,8 @@ import pcb_parse as PP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.normpath(os.path.join(HERE, "..", ".."))     # module-board/ (audit lives in scripts/audit)
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..")))
+import jlc_cpl                     # shared JLC CPL conventions (scripts/jlc_cpl.py)
 
 VALUE_BY_REF = {
     "C1": "220u", "C7": "22u", "C8": "22u", "C9": "47u", "C10": "47u",
@@ -86,8 +88,12 @@ def main():
             fails += 1
             continue
         x, y = num(r["Mid X"]), num(r["Mid Y"])
-        if abs(x - fp.x) > 0.02 or abs(y - (-fp.y)) > 0.02:
-            print(f"[FAIL] {ref} CPL position ({x},{y}) != board ({fp.x:.3f},{-fp.y:.3f})")
+        # expected values follow the shared JLC conventions (scripts/jlc_cpl.py): THT parts at
+        # their pad-pattern centre, per-part rotation corrections read off JLC's preview
+        ex, ey, erot = jlc_cpl.place(ref, (fp.x, fp.y), fp.rot,
+                                     [(p.x, p.y, p.tht) for p in fp.pads if p.num])
+        if abs(x - ex) > 0.02 or abs(y - (-ey)) > 0.02:
+            print(f"[FAIL] {ref} CPL position ({x},{y}) != expected ({ex:.3f},{-ey:.3f})")
             fails += 1
         lay = r["Layer"].strip().lower()
         want = "bottom" if fp.flipped else "top"
@@ -95,8 +101,8 @@ def main():
             print(f"[FAIL] {ref} CPL layer {lay} != {want}")
             fails += 1
         rot = float(r["Rotation"])
-        if abs((rot - fp.rot) % 360) > 0.01:
-            print(f"[FAIL] {ref} CPL rotation {rot} != board footprint angle {fp.rot}")
+        if abs((rot - erot + 180) % 360 - 180) > 0.01:
+            print(f"[FAIL] {ref} CPL rotation {rot} != expected {erot} (board {fp.rot} + JLC correction)")
             fails += 1
     if sorted(cpl_refs) != expect_cpl:
         missing = set(expect_cpl) - set(cpl_refs)
@@ -104,7 +110,7 @@ def main():
         print(f"[FAIL] CPL ref set differs: missing {sorted(missing)}, extra {sorted(extra)}")
         fails += 1
     else:
-        print(f"CPL: {len(cpl_refs)} parts, positions/sides/rotations all match the board")
+        print(f"CPL: {len(cpl_refs)} parts, positions/sides/rotations all match the board + jlc_cpl.py conventions")
 
     # ---- BOM ----------------------------------------------------------------
     bom_path = os.path.join(MOD, "fab", "m7sd-module-v0.1-bom-jlc.csv")

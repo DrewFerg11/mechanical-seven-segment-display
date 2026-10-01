@@ -9,12 +9,15 @@
   fab/<board>-{top,bottom}.png   3D renders
   fab/<board>-layers.pdf   copper/silk/fab prints;  ../<board>-schematic.pdf refreshed
 
-Rotations are KiCad's.  JLC's library orientation differs for some packages: check every
+Rotations/positions go through jlc_cpl.py (JLC model corrections + THT centring); check every
 part in JLC's placement preview before paying (DESIGN-3 s12.1 -- the most common error).
 """
 import csv, os, subprocess, zipfile
 from collections import defaultdict
+import sys
 import pcbnew
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jlc_cpl                # JLC rotation corrections + THT centring (see jlc_cpl.py)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = "m7sd-module-v0.1"
@@ -61,8 +64,10 @@ for fp in b.GetFootprints():
     key = (lcsc, str(fp.GetFPID().GetLibItemName()))       # JLC orders by part, not by label
     groups[key].append((ref, fp.GetValue()))
     pos = fp.GetPosition()
-    cpl.append((ref, round(pcbnew.ToMM(pos.x), 3), round(-pcbnew.ToMM(pos.y), 3),
-                "Bottom" if fp.IsFlipped() else "Top", round(fp.GetOrientationDegrees() % 360, 1)))
+    pads = [(pcbnew.ToMM(q.GetPosition().x), pcbnew.ToMM(q.GetPosition().y), q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH)
+            for q in fp.Pads() if q.GetNumber()]
+    x, y, rot = jlc_cpl.place(ref, (pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)), fp.GetOrientationDegrees(), pads)
+    cpl.append((ref, round(x, 3), round(-y, 3), "Bottom" if fp.IsFlipped() else "Top", round(rot % 360, 1)))
 
 
 def natural(r):

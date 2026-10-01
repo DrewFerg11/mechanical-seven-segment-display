@@ -235,6 +235,7 @@ Placed by `silk.py`. Bottom text is mirrored so it reads from below. Only U1/U2 
 | top | +12V | 8.3 | 33.9 | 0.8 |
 | top | GND | 13.3 | 33.9 | 0.8 |
 | top | OUT | 45.65 | 33.9 | 0.9 |
+| bottom | DEBUG | 28.9 | 1.95 | 0.8 |
 | bottom | ENCODER | 13.6 | 2.35 | 0.8 |
 | bottom | DIO | 30.1 | 3.75 | 0.8 |
 | bottom | CLK | 32.64 | 3.75 | 0.8 |
@@ -251,41 +252,39 @@ Placed by `silk.py`. Bottom text is mirrored so it reads from below. Only U1/U2 
 | bottom | G | 30.1 | 7.4 | 0.8 |
 | bottom | + | 32.64 | 7.4 | 0.8 |
 | bottom | S | 35.18 | 7.4 | 0.8 |
-| bottom | R1/R2: fit if encoder | 28 | 11.8 | 0.8 |
+| bottom | R1/R2: fit if no I2C pull-ups | 13.6 | 7.45 | 0.8 |
 | bottom | CHAIN IN | 7.35 | 12.2 | 0.8 |
+| bottom | ESP | 14.5 | 12.2 | 0.8 |
 | bottom | CHAIN OUT | 41.56 | 12.2 | 0.8 |
-| bottom | lacks I2C pull-ups | 28 | 13.1 | 0.8 |
 | bottom | EN | 16 | 14.3 | 0.8 |
 | bottom | ENUM | 9.3 | 14.58 | 0.8 |
-| bottom | ENUM | 39.6 | 14.58 | 0.8 |
+| bottom | ENUM | 43.25 | 14.58 | 0.8 |
+| bottom | TP 485B | 37.5 | 16.79 | 0.8 |
 | bottom | B | 16.8 | 16.84 | 0.8 |
 | bottom | B | 9.3 | 18.54 | 0.8 |
-| bottom | B | 39.6 | 18.54 | 0.8 |
-| bottom | TERM: | 28.75 | 19.2 | 0.8 |
+| bottom | B | 43.25 | 18.54 | 0.8 |
+| bottom | TERM JUMPER: | 34.1 | 19.2 | 0.8 |
 | bottom | A | 16 | 19.38 | 0.8 |
-| bottom | LAST MODULE ONLY | 28.75 | 20.4 | 0.8 |
-| bottom | TP B | 38.6 | 20.44 | 0.8 |
-| bottom | TP PWM | 27 | 21.7 | 0.8 |
+| bottom | LAST MODULE ONLY | 34.1 | 20.4 | 0.8 |
 | bottom | G | 16 | 21.92 | 0.8 |
 | bottom | A | 9.3 | 22.5 | 0.8 |
-| bottom | A | 39.6 | 22.5 | 0.8 |
+| bottom | A | 43.25 | 22.5 | 0.8 |
+| bottom | TP PWM | 23.2 | 24 | 0.8 |
 | bottom | 5V | 16 | 24.46 | 0.8 |
-| bottom | TP A | 35.6 | 24.8 | 0.8 |
-| bottom | ESP | 14.5 | 26.2 | 0.8 |
+| bottom | TP 485A | 33.97 | 24.8 | 0.8 |
 | bottom | GND | 9.3 | 26.46 | 0.8 |
-| bottom | GND | 39.6 | 26.46 | 0.8 |
+| bottom | GND | 43.25 | 26.46 | 0.8 |
 | bottom | TP 3V3 | 18.15 | 29.9 | 0.8 |
 | bottom | 12V | 9.3 | 30.42 | 0.8 |
-| bottom | 12V | 39.6 | 30.42 | 0.8 |
-| bottom | J_ESP: never with ESP on USB | 29.5 | 31.95 | 0.8 |
+| bottom | 12V | 43.25 | 30.42 | 0.8 |
 | bottom | TP 6V | 44 | 35.6 | 0.8 |
+| bottom | PSU 12V IN (head board) | 10.8 | 37.4 | 0.8 |
 | bottom | 7SegmentDisplay-v0.1 | 36 | 40 | 1 |
 | bottom | by DrewFerg | 36 | 41.6 | 0.8 |
 | bottom | +12V | 8.3 | 42.3 | 0.8 |
 | bottom | GND | 13.3 | 42.3 | 0.8 |
 | bottom | 2026-09 | 36 | 43 | 0.8 |
 | bottom | TP 12VL | 24.25 | 43.2 | 0.8 |
-| bottom | PSU 12V IN (head board) | 10.8 | 43.9 | 0.8 |
 
 ### F. Regenerating and verifying
 

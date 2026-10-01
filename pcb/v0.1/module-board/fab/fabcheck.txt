@@ -1,15 +1,15 @@
-drill: 171 holes, tools 0.30, 0.40, 0.95, 1.00, 1.30, 1.70
+drill: 166 holes, tools 0.30, 0.40, 0.95, 1.00, 1.30, 1.70
 closest holes: 0.400 mm edge-to-edge
 min PTH annular ring 0.350 mm, min via ring 0.125 mm
 min track width 0.200 mm
 board rules: min clearance 0.150, copper-to-edge 0.300
 closest SMD pads (different nets): 0.183 mm (U3.1/U3.2)  -- also the mask bridge (mask expansion 0)
-m7sd-module-v0.1-B_Silkscreen.gbo: stroke widths 0.12 mm x12, 0.15 mm x2173
+m7sd-module-v0.1-B_Silkscreen.gbo: stroke widths 0.12 mm x12, 0.15 mm x2064
 m7sd-module-v0.1-F_Silkscreen.gto: stroke widths 0.12 mm x223, 0.15 mm x461
-silk texts: 61, heights 0.80-1.00 mm, strokes 0.15-0.15 mm
+silk texts: 60, heights 0.80-1.00 mm, strokes 0.15-0.15 mm
 U4 exposed-pad vias: 6
 
 WARN  m7sd-module-v0.1-B_Silkscreen.gbo: 12 strokes thinner than 0.15 mm (0.12) -- KiCad library outlines
 WARN  m7sd-module-v0.1-F_Silkscreen.gto: 223 strokes thinner than 0.15 mm (0.12) -- KiCad library outlines
-WARN  59 of 61 silk texts are below JLC's 1.0 mm recommended height (smallest 0.80 mm)
+WARN  58 of 60 silk texts are below JLC's 1.0 mm recommended height (smallest 0.80 mm)
 0 fail, 3 warn

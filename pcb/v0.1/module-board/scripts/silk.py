@@ -79,21 +79,22 @@ text("by DrewFerg", 11.0, 10.4, size=0.8, abs_=True)
 PIN_Y = [25.42, 21.46, 17.5, 13.54, 9.58]
 for y, s in zip(PIN_Y, ["12V", "GND", "A", "B", "ENUM"]):
     text(s, 9.3, y, True, 0.8, "r")           # beside J1 pads (mirrored: right-justified reads left)
-    text(s, 39.6, y, True, 0.8, "l")          # beside J2 pads
+    text(s, 43.25, y, True, 0.8, "r")         # outer side of J2 (toward the edge): leaves the inner side for the TPs
 text("CHAIN IN", 7.35, 12.2, True, 0.8, abs_=True)      # clear of pin 5 (y 14.58)
 text("CHAIN OUT", 41.56, 12.2, True, 0.8, abs_=True)
 
 text("+12V", 8.3, 37.3, True, 0.8)
 text("GND", 13.3, 37.3, True, 0.8)
-text("PSU 12V IN (head board)", 10.8, 38.9, True, 0.7)
+text("PSU 12V IN (head board)", 10.8, 37.4, True, 0.7, abs_=True)   # J_PSU title, centred above its two pins
 
 for y, s in zip([19.46, 16.92, 14.38, 11.84, 9.3], ["5V", "G", "A", "B", "EN"]):
     text(s, 16.8 if s == "B" else 16.0, y, True, 0.7, "r")   # right of J_ESP pads; B clears a via
-text("ESP", 14.5, 26.2, True, 0.7, abs_=True)
+text("ESP", 14.5, 12.2, True, 0.8, abs_=True)                      # J_ESP title, above its pins (like CHAIN IN/OUT)
 
 for x, s in zip([30.1, 32.64, 35.18], ["G", "+", "S"]):
     text(s, x, 7.4, True, 0.7, abs_=True)              # below J_SERVO's pads
 text("SERVO", 28.9, 5.6, True, 0.8, "l")
+text("DEBUG", 28.9, 1.95, True, 0.8, "l", abs_=True)      # J_DBG title, beside pin 1 (SWDIO)
 
 for x, s in zip([18.6, 16.1, 13.6, 11.1, 8.6], ["3V3", "G", "SDA", "SCL", "DIR"]):
     text(s, x, 6.1, True, 0.6)
@@ -106,20 +107,19 @@ for fp in b.GetFootprints():
     r = fp.GetReference()
     if r.startswith("TP"):
         net = [p.GetNetname() for p in fp.Pads()][0].lstrip("/").replace("+12V_LOCAL", "12VL") \
-            .replace("RS485_", "").replace("SERVO_", "").replace("+", "")
+            .replace("RS485_", "485").replace("SERVO_", "").replace("+", "")
         p = fp.GetPosition()
-        dx, dy = {"TP4": (-2.4, 0.0), "TP5": (1.1, 1.9), "TP6": (0.0, -2.3), "TP1": (1.25, 1.9),
+        dx, dy = {"TP4": (-4.03, 0.0), "TP5": (0.0, -1.75), "TP6": (-3.8, 0.0), "TP1": (1.25, 1.9),
                   "TP2": (0.0, 1.7)}.get(r, (0.0, 1.9))
         text("TP " + net, pcbnew.ToMM(p.x) + dx, pcbnew.ToMM(p.y) + dy, True, 0.8, abs_=True)
 
-text("TERM:", 28.75, 19.2, True, 0.8, abs_=True)            # JP_TERM note, left of JP1
-text("LAST MODULE ONLY", 28.75, 20.4, True, 0.8, abs_=True)
+text("TERM JUMPER:", 34.1, 19.2, True, 0.8, "l", abs_=True)        # JP_TERM note: starts right beside JP1's pins
+text("LAST MODULE ONLY", 34.1, 20.4, True, 0.8, "l", abs_=True)    # (mirrored "l" = text runs away from JP1)
 text("7SegmentDisplay-v0.1", 36.0, 40.0, True, 1.0, abs_=True)   # clear of U4 EP vias (y 39)
 text("by DrewFerg", 36.0, 41.6, True, 0.8, abs_=True)
 text("2026-09", 36.0, 43.0, True, 0.7, abs_=True)            # centred under the name
-text("R1/R2: fit if encoder", 28.0, 11.8, True, 0.8, abs_=True)
-text("lacks I2C pull-ups", 28.0, 13.1, True, 0.8, abs_=True)
-text("J_ESP: never with ESP on USB", 29.5, 31.95, True, 0.7, abs_=True)
+text("R1/R2: fit if no I2C pull-ups", 13.6, 7.45, True, 0.8, abs_=True)   # centred under the ENCODER pin labels;
+# R1/R2 are its I2C pull-ups (DNP; fit only if the breakout has none, T5)
 
 # Stitching-grid GND vias (the unlocked ones; pad fan-out vias are locked) that sit under a
 # label are dropped: tented vias still print rough silk.  The grid is redundant, so the pours

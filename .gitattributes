@@ -1,0 +1,3 @@
+# Fab outputs must stay byte-identical to what was generated and uploaded to JLC:
+# no line-ending conversion on checkout (the audit checks the zip against the gerbers folder).
+pcb/**/fab/** -text
